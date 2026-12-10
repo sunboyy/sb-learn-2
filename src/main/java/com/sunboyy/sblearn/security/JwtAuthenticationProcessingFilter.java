@@ -1,28 +1,28 @@
 package com.sunboyy.sblearn.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
-import javax.servlet.FilterChain;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Collections;
 
 public class JwtAuthenticationProcessingFilter extends AbstractAuthenticationProcessingFilter {
     public JwtAuthenticationProcessingFilter(String url, AuthenticationManager manager) {
-        super(new AntPathRequestMatcher(url));
+        super(PathPatternRequestMatcher.pathPattern(url));
         setAuthenticationManager(manager);
     }
 
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException, IOException {
-        UserCredentials credentials = new ObjectMapper().readValue(request.getInputStream(), UserCredentials.class);
+        UserCredentials credentials = new JsonMapper().readValue(request.getInputStream(), UserCredentials.class);
 
         return getAuthenticationManager().authenticate(new UsernamePasswordAuthenticationToken(
                 credentials.getUsername(), credentials.getPassword(), Collections.emptyList()));
