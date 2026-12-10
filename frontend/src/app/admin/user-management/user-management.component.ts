@@ -15,10 +15,10 @@ import { TranslatePipe } from '@ngx-translate/core';
   imports: [HeaderTextComponent, FormsModule, RoundedButtonComponent, TranslatePipe]
 })
 export class UserManagementComponent implements OnInit {
-  users: User[];
+  users: User[] = [];
 
   isLoadingSelfRegistration = false;
-  allowSelfRegistration: boolean;
+  allowSelfRegistration = false;
 
   constructor(
     private adminService: AdminService,
@@ -30,7 +30,7 @@ export class UserManagementComponent implements OnInit {
       this.allowSelfRegistration = status.allowSelfRegistration;
     });
     this.adminService.getAllUsers().subscribe((res) => {
-      this.users = res.data;
+      this.users = res.data ?? [];
     });
   }
 
@@ -40,7 +40,7 @@ export class UserManagementComponent implements OnInit {
       .setAllowSelfRegistration(this.allowSelfRegistration ? 1 : 0)
       .subscribe((result) => {
         this.isLoadingSelfRegistration = false;
-        this.allowSelfRegistration = Boolean(result.data.value);
+        this.allowSelfRegistration = Boolean(result.data?.value);
       });
   }
 }

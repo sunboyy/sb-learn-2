@@ -12,10 +12,10 @@ import { AsyncPipe } from '@angular/common';
 })
 export class VerticalListComponent {
   @Input()
-  name: string;
+  name?: string;
 
-  @Input()
-  handler: VerticalListHandler;
+  @Input({ required: true })
+  handler!: VerticalListHandler;
 }
 
 export interface VerticalListHandler {

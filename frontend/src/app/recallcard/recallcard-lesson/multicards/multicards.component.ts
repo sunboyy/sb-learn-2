@@ -15,10 +15,10 @@ interface CardWithOpen extends Card {
   imports: [TransparentButtonComponent, TranslatePipe]
 })
 export class MulticardsComponent implements OnInit {
-  cards: CardWithOpen[];
+  cards: CardWithOpen[] = [];
 
-  @Input()
-  inputCards: Card[];
+  @Input({ required: true })
+  inputCards!: Card[];
 
   ngOnInit(): void {
     this.cards = this.inputCards.map((card) => ({ open: false, ...card }));

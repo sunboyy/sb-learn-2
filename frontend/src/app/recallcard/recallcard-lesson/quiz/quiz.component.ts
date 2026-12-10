@@ -16,12 +16,12 @@ interface CardWithAnswer extends Card {
   imports: [TransparentButtonComponent, FormsModule, TranslatePipe]
 })
 export class QuizComponent implements OnInit {
-  @Input()
-  cards: Card[];
+  @Input({ required: true })
+  cards!: Card[];
 
   isSwapped = false;
   cardsWithAnswer: CardWithAnswer[] = [];
-  currentIndex: number;
+  currentIndex = 0;
   isShowingResult = false;
   answer = '';
 

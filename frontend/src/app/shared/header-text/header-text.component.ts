@@ -8,5 +8,5 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 })
 export class HeaderTextComponent {
   @Input()
-  icon: string;
+  icon?: string;
 }

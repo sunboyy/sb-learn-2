@@ -59,9 +59,6 @@ export class SettingsComponent implements VerticalListHandler {
   }
 
   verticalListIsItemSelectedAtIndex(verticalList: VerticalListComponent, index: number): boolean {
-    if (!this.route.firstChild) {
-      return false;
-    }
-    return this.route.firstChild.routeConfig.path === this.menus[index].path;
+    return this.route.firstChild?.routeConfig?.path === this.menus[index].path;
   }
 }

@@ -11,7 +11,7 @@
           @if (course.isOwner) {
             <app-list-editable-button-item
               [text]="course.name"
-              [selected]="selectedCourse && selectedCourse.id === course.id"
+              [selected]="selectedCourse?.id === course.id"
               [isLoading]="isRenamingCourseIds.has(course.id)"
               (click)="onClickCourse(course)"
               (edit)="onRenameCourse(course, $event)"
@@ -19,7 +19,7 @@
           }
           @if (!course.isOwner) {
             <app-list-button-item
-              [selected]="selectedCourse && selectedCourse.id === course.id"
+              [selected]="selectedCourse?.id === course.id"
               (click)="onClickCourse(course)"
               >{{ course.name }}</app-list-button-item
               >
@@ -41,24 +41,24 @@
           }
           <div>
             @for (lesson of lessons; track lesson) {
-              @if (selectedCourse.isOwner) {
+              @if (selectedCourse?.isOwner) {
                 <app-list-editable-button-item
                   [text]="lesson.name"
-                  [selected]="selectedLesson && selectedLesson.id === lesson.id"
+                  [selected]="selectedLesson?.id === lesson.id"
                   [isLoading]="isRenamingLessonIds.has(lesson.id)"
                   (click)="onClickLesson(lesson)"
                   (edit)="onRenameLesson(lesson, $event)"
                 ></app-list-editable-button-item>
               }
-              @if (!selectedCourse.isOwner) {
+              @if (!selectedCourse?.isOwner) {
                 <app-list-button-item
-                  [selected]="selectedLesson && selectedLesson.id === lesson.id"
+                  [selected]="selectedLesson?.id === lesson.id"
                   (click)="onClickLesson(lesson)"
                   >{{ lesson.name }}</app-list-button-item
                   >
                 }
               }
-              @if (selectedCourse.isOwner) {
+              @if (selectedCourse?.isOwner) {
                 <app-list-create-item
                   (create)="onCreateLesson(selectedCourse, $event)"
                   [isLoading]="isCreatingLesson"
@@ -66,7 +66,7 @@
                 </app-list-create-item>
               }
             </div>
-            @if (selectedCourse.isOwner) {
+            @if (selectedCourse?.isOwner) {
               <div>
                 <app-header-text>{{ 'recallcard.learn.members' | translate }}</app-header-text>
                 @if (isLoadingMembers) {
@@ -74,7 +74,7 @@
                 }
                 @for (member of members; track member) {
                   <app-list-button-item
-                    [selected]="selectedMember && selectedMember.id === member.id"
+                    [selected]="selectedMember?.id === member.id"
                     (click)="onClickMember(member)"
                     >{{ member.username }}</app-list-button-item
                     >
@@ -146,7 +146,7 @@
                   </div>
                 }
                 <div class="wordlist-row header">
-                  @if (selectedCourse.isOwner) {
+                  @if (selectedCourse?.isOwner) {
                     <app-checkbox
                       [selected]="selectedCardIds.size === cards.length"
                       (click)="onSelectAllCards()"
@@ -166,27 +166,27 @@
                 @for (card of cards; track card) {
                   <div class="wordlist-row" @cards>
                     <div>
-                      @if (selectedCourse.isOwner) {
+                      @if (selectedCourse?.isOwner) {
                         <app-checkbox
                           [selected]="selectedCardIds.has(card.id)"
                           (click)="onSelectCard(card)"
                         ></app-checkbox>
                       }
                     </div>
-                    @if (!selectedCourse.isOwner) {
+                    @if (!selectedCourse?.isOwner) {
                       <div>{{ card.word }}</div>
                     }
-                    @if (selectedCourse.isOwner) {
+                    @if (selectedCourse?.isOwner) {
                       <app-editable-text
                         [text]="card.word"
                         (edit)="onEditCardWord(card, $event)"
                         >{{ card.word }}</app-editable-text
                         >
                       }
-                      @if (isMeaningVisible && !selectedCourse.isOwner) {
+                      @if (isMeaningVisible && !selectedCourse?.isOwner) {
                         <div>{{ card.meaning }}</div>
                       }
-                      @if (isMeaningVisible && selectedCourse.isOwner) {
+                      @if (isMeaningVisible && selectedCourse?.isOwner) {
                         <app-editable-text
                           [text]="card.meaning"
                           (edit)="onEditCardMeaning(card, $event)"
@@ -195,7 +195,7 @@
                         }
                       </div>
                     }
-                    @if (selectedCourse.isOwner) {
+                    @if (selectedCourse?.isOwner) {
                       <div class="wordlist-row" @cards>
                         <app-create-button (click)="onCreateCard()"></app-create-button>
                         <input

@@ -22,7 +22,7 @@ export class RoundedSelectComponent {
   options: RoundedSelectOption[] = [];
 
   @Input()
-  value: string;
+  value?: string;
 
   @Output()
   valueChange = new EventEmitter<string>();

@@ -6,7 +6,7 @@
         <app-header-text>{{ 'recallcard.common.lesson' | translate }}</app-header-text>
         <div class="info">
           <span class="label">{{ 'recallcard.common.course' | translate }}:</span>
-          {{ lesson.course.name }}
+          {{ lesson.course?.name }}
         </div>
         <div class="info">
           <span class="label">{{ 'recallcard.common.lesson' | translate }}:</span>
@@ -14,7 +14,7 @@
         </div>
         <div class="info">
           {{ 'recallcard.common.label.numcards' | translate }}:
-          {{ lesson.cards.length }}
+          {{ cards.length }}
         </div>
       </div>
     }
@@ -22,16 +22,16 @@
   <div class="grid-area-content">
     @if (currentPlayMode == 'multicards' && lesson) {
       <app-multicards
-        [inputCards]="lesson.cards"
+        [inputCards]="cards"
       ></app-multicards>
     }
     @if (currentPlayMode == 'random' && lesson) {
       <app-randomcards
-        [cards]="lesson.cards"
+        [cards]="cards"
       ></app-randomcards>
     }
     @if (currentPlayMode == 'quiz' && lesson) {
-      <app-quiz [cards]="lesson.cards"></app-quiz>
+      <app-quiz [cards]="cards"></app-quiz>
     }
   </div>
   <div class="grid-area-control">

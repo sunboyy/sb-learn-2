@@ -129,6 +129,9 @@ export class RecallcardLearnComponent implements OnInit {
   }
 
   getLessons(): void {
+    if (!this.selectedCourse) {
+      return;
+    }
     this.lessons = [];
     this.isLoadingLessons = true;
     this.recallcardService.getLessons(this.selectedCourse.id).subscribe((res) => {
@@ -142,7 +145,7 @@ export class RecallcardLearnComponent implements OnInit {
   }
 
   getCourseMembers(): void {
-    if (!this.selectedCourse.isOwner) {
+    if (!this.selectedCourse?.isOwner) {
       return;
     }
     this.members = [];
@@ -158,6 +161,9 @@ export class RecallcardLearnComponent implements OnInit {
   }
 
   getCards(): void {
+    if (!this.selectedLesson) {
+      return;
+    }
     this.selectedCardIds.clear();
     this.lessonIdToMoveTo = '';
     this.isLoadingCards = true;
@@ -187,6 +193,9 @@ export class RecallcardLearnComponent implements OnInit {
   }
 
   onAddMember(username: string): void {
+    if (!this.selectedCourse) {
+      return;
+    }
     this.isAddingMember = true;
     this.recallcardService.addCourseMember(this.selectedCourse.id, username).subscribe((res) => {
       if (res.success) {
@@ -199,16 +208,18 @@ export class RecallcardLearnComponent implements OnInit {
   }
 
   onClickRemoveMember(): void {
-    if (this.isRemovingMember) {
+    const course = this.selectedCourse;
+    const selectedMember = this.selectedMember;
+    if (this.isRemovingMember || !course || !selectedMember) {
       return;
     }
-    if (confirm('Are you sure you want to remove member ' + this.selectedMember.username + '?')) {
+    if (confirm('Are you sure you want to remove member ' + selectedMember.username + '?')) {
       this.isRemovingMember = true;
       this.recallcardService
-        .removeCourseMember(this.selectedCourse.id, this.selectedMember.username)
+        .removeCourseMember(course.id, selectedMember.username)
         .subscribe((res) => {
           if (res.success) {
-            this.members = this.members.filter((member) => member.id !== this.selectedMember.id);
+            this.members = this.members.filter((member) => member.id !== selectedMember.id);
             this.selectedMember = undefined;
           } else {
             this.message = res.cause!;
@@ -223,6 +234,9 @@ export class RecallcardLearnComponent implements OnInit {
   }
 
   onClickPlay(): void {
+    if (!this.selectedLesson) {
+      return;
+    }
     this.router.navigate(['recallcard', 'lesson', this.selectedLesson.id, this.playMode]);
   }
 
@@ -247,7 +261,7 @@ export class RecallcardLearnComponent implements OnInit {
     this.isRenamingLessonIds.add(lesson.id);
     this.recallcardService.editLesson(lesson.id, name).subscribe((res) => {
       if (res.success) {
-        this.lessons[this.lessons.indexOf(lesson)] = res.data;
+        this.lessons[this.lessons.indexOf(lesson)] = res.data!;
         this.selectedLesson = res.data;
       } else {
         this.message = res.cause!;
@@ -286,7 +300,7 @@ export class RecallcardLearnComponent implements OnInit {
   }
 
   onMoveCards(): void {
-    if (this.lessonIdToMoveTo === '') {
+    if (this.lessonIdToMoveTo === '' || !this.selectedLesson) {
       return;
     }
     this.isMovingCards = true;
@@ -306,6 +320,7 @@ export class RecallcardLearnComponent implements OnInit {
 
   onDeleteCards(): void {
     if (
+      !this.selectedLesson ||
       !confirm('Are you sure you want to delete ' + this.selectedCardIds.size + ' selected cards?')
     ) {
       return;
@@ -330,7 +345,7 @@ export class RecallcardLearnComponent implements OnInit {
     if (!this.createCardForm.meaning.trim()) {
       this.createCardForm.meaningError = true;
     }
-    if (this.createCardForm.wordError || this.createCardForm.meaningError) {
+    if (this.createCardForm.wordError || this.createCardForm.meaningError || !this.selectedLesson) {
       return;
     }
     this.isCreatingCard = true;
@@ -384,7 +399,7 @@ export class RecallcardLearnComponent implements OnInit {
 
   get lessonOptions(): RoundedSelectOption[] {
     return this.lessons
-      .filter((lesson) => lesson.id !== this.selectedLesson.id)
+      .filter((lesson) => lesson.id !== this.selectedLesson?.id)
       .map((lesson) => ({ value: lesson.id.toString(), label: lesson.name }));
   }
 }

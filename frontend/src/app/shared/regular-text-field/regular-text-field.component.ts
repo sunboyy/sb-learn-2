@@ -21,7 +21,7 @@ export class RegularTextFieldComponent implements OnInit {
   elementClass = 'sbl-regular-text-field';
 
   @Input()
-  error: Observable<boolean>;
+  error?: Observable<boolean>;
 
   constructor(private elementRef: ElementRef) {}
 

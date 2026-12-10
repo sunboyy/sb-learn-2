@@ -27,13 +27,12 @@ import { TranslatePipe } from '@ngx-translate/core';
   ]
 })
 export class RecallcardLessonComponent implements OnInit {
-  lessonId: number;
-  currentPlayMode: string;
+  currentPlayMode: string | null = null;
 
-  lesson: Lesson;
+  lesson?: Lesson;
+  cards: Card[] = [];
   message = '';
-  playMode: string;
-  multicardCards: Card[];
+  playMode: string | null = null;
 
   constructor(
     private router: Router,
@@ -42,15 +41,15 @@ export class RecallcardLessonComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.lessonId = parseInt(this.route.snapshot.paramMap.get('lessonId'), 10);
+    const lessonId = parseInt(this.route.snapshot.paramMap.get('lessonId') ?? '', 10);
     this.route.paramMap.subscribe((paramMap) => {
       this.currentPlayMode = paramMap.get('playMode');
       this.playMode = this.currentPlayMode;
     });
-    this.recallcardService.getLesson(this.lessonId).subscribe((res) => {
+    this.recallcardService.getLesson(lessonId).subscribe((res) => {
       if (res.success) {
         this.lesson = res.data!;
-        this.multicardCards = this.lesson.cards.map((card) => ({ ...card, open: false }));
+        this.cards = this.lesson.cards ?? [];
       } else {
         this.message = res.cause!;
       }

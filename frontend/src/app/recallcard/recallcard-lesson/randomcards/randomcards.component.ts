@@ -11,10 +11,10 @@ import { TranslatePipe } from '@ngx-translate/core';
   imports: [TransparentButtonComponent, TranslatePipe]
 })
 export class RandomcardsComponent implements OnInit {
-  @Input()
-  cards: Card[];
+  @Input({ required: true })
+  cards!: Card[];
 
-  currentCard: Card;
+  currentCard?: Card;
   showMeaning = false;
   isSwapped = false;
 

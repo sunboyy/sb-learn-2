@@ -29,6 +29,8 @@ export class SessionService {
         return sessionStorage.getItem(this.ACCESS_TOKEN_KEY);
       case StorageLocation.Local:
         return localStorage.getItem(this.ACCESS_TOKEN_KEY);
+      default:
+        return null;
     }
   }
 

@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 })
 export class EditableTextComponent {
   @Input()
-  text: string;
+  text = '';
 
   @Output()
   edit = new EventEmitter();
