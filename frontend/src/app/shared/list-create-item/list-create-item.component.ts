@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { CreateButtonComponent } from '../create-button/create-button.component';
-import { FormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SmallLoadingComponent } from '../small-loading/small-loading.component';
 
 @Component({
@@ -8,10 +8,10 @@ import { SmallLoadingComponent } from '../small-loading/small-loading.component'
   templateUrl: './list-create-item.component.html',
   styleUrls: ['./list-create-item.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CreateButtonComponent, FormsModule, SmallLoadingComponent]
+  imports: [CreateButtonComponent, ReactiveFormsModule, SmallLoadingComponent]
 })
 export class ListCreateItemComponent {
-  value = '';
+  value = new FormControl('', { nonNullable: true });
 
   @Input()
   isLoading = false;
@@ -20,9 +20,9 @@ export class ListCreateItemComponent {
   create = new EventEmitter();
 
   onCreate(): void {
-    if (this.value) {
-      this.create.emit(this.value);
-      this.value = '';
+    if (this.value.value) {
+      this.create.emit(this.value.value);
+      this.value.setValue('');
     }
   }
 }
