@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RegularTextFieldComponent } from './regular-text-field.component';
 
@@ -6,12 +6,11 @@ describe('RegularTextFieldComponent', () => {
   let component: RegularTextFieldComponent;
   let fixture: ComponentFixture<RegularTextFieldComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ RegularTextFieldComponent ]
-    })
-    .compileComponents();
-  }));
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [RegularTextFieldComponent]
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(RegularTextFieldComponent);

@@ -1,9 +1,12 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-editable-text',
   templateUrl: './editable-text.component.html',
-  styleUrls: ['./editable-text.component.scss']
+  styleUrls: ['./editable-text.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [FormsModule]
 })
 export class EditableTextComponent {
   @Input()

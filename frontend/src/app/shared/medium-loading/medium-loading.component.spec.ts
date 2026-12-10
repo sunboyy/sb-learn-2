@@ -8,9 +8,8 @@ describe('MediumLoadingComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ MediumLoadingComponent ]
-    })
-    .compileComponents();
+      imports: [MediumLoadingComponent]
+    }).compileComponents();
   });
 
   beforeEach(() => {

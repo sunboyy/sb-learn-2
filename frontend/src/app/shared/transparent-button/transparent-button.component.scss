@@ -1,4 +1,4 @@
-@import '../../../styles/variables';
+@use '../../../styles/variables' as *;
 
 .sbl-transparent-button-wrapper {
   margin: 4px 0;

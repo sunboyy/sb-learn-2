@@ -1,4 +1,6 @@
 <div class="item" [class.selected]="selected">
-  <i *ngIf="icon" class="icon fas fa-{{icon}}"></i>
+  @if (icon) {
+    <i class="icon fas fa-{{icon}}"></i>
+  }
   <ng-content></ng-content>
 </div>

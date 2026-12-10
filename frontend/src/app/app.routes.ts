@@ -1,11 +1,10 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { AuthComponent } from './auth/auth.component';
 import { SignInComponent } from './auth/sign-in/sign-in.component';
 import { SignUpComponent } from './auth/sign-up/sign-up.component';
 import { HomeComponent } from './home/home.component';
 
-const routes: Routes = [
+export const routes: Routes = [
   { path: '', component: HomeComponent },
   {
     path: 'auth',
@@ -18,20 +17,14 @@ const routes: Routes = [
   },
   {
     path: 'recallcard',
-    loadChildren: () => import('./recallcard/recallcard.module').then((m) => m.RecallcardModule)
+    loadChildren: () => import('./recallcard/recallcard.routes').then((m) => m.recallcardRoutes)
   },
   {
     path: 'settings',
-    loadChildren: () => import('./settings/settings.module').then((m) => m.SettingsModule)
+    loadChildren: () => import('./settings/settings.routes').then((m) => m.settingsRoutes)
   },
   {
     path: 'admin',
-    loadChildren: () => import('./admin/admin.module').then((m) => m.AdminModule)
+    loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes)
   }
 ];
-
-@NgModule({
-  imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
-})
-export class AppRoutingModule {}

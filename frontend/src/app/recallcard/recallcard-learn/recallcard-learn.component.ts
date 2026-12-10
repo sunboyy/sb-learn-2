@@ -1,8 +1,24 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Card, Course, Lesson, RecallcardService, User } from '../recallcard.service';
 import { animate, style, transition, trigger } from '@angular/animations';
-import { RoundedSelectOption } from 'src/app/shared/rounded-select/rounded-select.component';
+import {
+  RoundedSelectOption,
+  RoundedSelectComponent
+} from '../../shared/rounded-select/rounded-select.component';
+import { ErrorMessageComponent } from '../../shared/error-message/error-message.component';
+import { HeaderTextComponent } from '../../shared/header-text/header-text.component';
+import { MediumLoadingComponent } from '../../shared/medium-loading/medium-loading.component';
+import { ListEditableButtonItemComponent } from '../../shared/list-editable-button-item/list-editable-button-item.component';
+import { ListButtonItemComponent } from '../../shared/list-button-item/list-button-item.component';
+import { ListCreateItemComponent } from '../../shared/list-create-item/list-create-item.component';
+import { SmallLoadingComponent } from '../../shared/small-loading/small-loading.component';
+import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { EditableTextComponent } from '../../shared/editable-text/editable-text.component';
+import { CreateButtonComponent } from '../../shared/create-button/create-button.component';
+import { FormsModule } from '@angular/forms';
+import { RoundedButtonComponent } from '../../shared/rounded-button/rounded-button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-recallcard-learn',
@@ -29,6 +45,23 @@ import { RoundedSelectOption } from 'src/app/shared/rounded-select/rounded-selec
         animate('0.2s ease-in', style({ opacity: 0, transform: 'translateY(-20px)' }))
       ])
     ])
+  ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    ErrorMessageComponent,
+    HeaderTextComponent,
+    MediumLoadingComponent,
+    ListEditableButtonItemComponent,
+    ListButtonItemComponent,
+    ListCreateItemComponent,
+    SmallLoadingComponent,
+    RoundedSelectComponent,
+    CheckboxComponent,
+    EditableTextComponent,
+    CreateButtonComponent,
+    FormsModule,
+    RoundedButtonComponent,
+    TranslatePipe
   ]
 })
 export class RecallcardLearnComponent implements OnInit {
@@ -72,7 +105,10 @@ export class RecallcardLearnComponent implements OnInit {
   selectedCardIds = new Set<number>();
   lessonIdToMoveTo = '';
 
-  constructor(private recallcardService: RecallcardService, private router: Router) {}
+  constructor(
+    private recallcardService: RecallcardService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.isLoadingCourses = true;

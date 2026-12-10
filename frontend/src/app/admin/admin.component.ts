@@ -1,24 +1,28 @@
-import { Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import {
   VerticalListComponent,
   VerticalListHandler
 } from '../shared/vertical-list/vertical-list.component';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
+import { HeaderTextComponent } from '../shared/header-text/header-text.component';
 
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.component.html',
-  styleUrls: ['./admin.component.scss']
+  styleUrls: ['./admin.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [HeaderTextComponent, VerticalListComponent, RouterOutlet, TranslatePipe]
 })
 export class AdminComponent implements VerticalListHandler {
+  private translate = inject(TranslateService);
+
   menus = [{ label: this.translate.stream('admin.user.title'), icon: 'users', path: 'user' }];
 
   constructor(
     private router: Router,
-    private route: ActivatedRoute,
-    private translate: TranslateService
+    private route: ActivatedRoute
   ) {}
 
   /**

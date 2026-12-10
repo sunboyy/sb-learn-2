@@ -1,11 +1,10 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { AuthGuard } from '../auth/auth.guard';
 import { RecallcardLearnComponent } from './recallcard-learn/recallcard-learn.component';
 import { RecallcardLessonComponent } from './recallcard-lesson/recallcard-lesson.component';
 import { RecallcardComponent } from './recallcard.component';
 
-const routes: Routes = [
+export const recallcardRoutes: Routes = [
   {
     path: '',
     component: RecallcardComponent,
@@ -17,9 +16,3 @@ const routes: Routes = [
     ]
   }
 ];
-
-@NgModule({
-  imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
-})
-export class RecallcardRoutingModule {}

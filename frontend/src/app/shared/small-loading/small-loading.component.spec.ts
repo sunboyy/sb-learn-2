@@ -8,9 +8,8 @@ describe('SmallLoadingComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SmallLoadingComponent ]
-    })
-    .compileComponents();
+      imports: [SmallLoadingComponent]
+    }).compileComponents();
   });
 
   beforeEach(() => {

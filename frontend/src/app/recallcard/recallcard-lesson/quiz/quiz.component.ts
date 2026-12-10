@@ -1,5 +1,8 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Card } from '../../recallcard.service';
+import { TransparentButtonComponent } from '../../../shared/transparent-button/transparent-button.component';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 
 interface CardWithAnswer extends Card {
   answer: string;
@@ -8,7 +11,9 @@ interface CardWithAnswer extends Card {
 @Component({
   selector: 'app-quiz',
   templateUrl: './quiz.component.html',
-  styleUrls: ['./quiz.component.scss']
+  styleUrls: ['./quiz.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [TransparentButtonComponent, FormsModule, TranslatePipe]
 })
 export class QuizComponent implements OnInit {
   @Input()

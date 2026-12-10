@@ -1,12 +1,28 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { StatusService } from '../../shared/status.service';
 import { AuthService } from '../auth.service';
+import { ErrorMessageComponent } from '../../shared/error-message/error-message.component';
+import { StripedHeaderComponent } from '../../shared/striped-header/striped-header.component';
+import { FormsModule } from '@angular/forms';
+import { RoundedTextFieldComponent } from '../../shared/rounded-text-field/rounded-text-field.component';
+import { RoundedButtonComponent } from '../../shared/rounded-button/rounded-button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-sign-up',
   templateUrl: './sign-up.component.html',
-  styleUrls: ['./sign-up.component.scss']
+  styleUrls: ['./sign-up.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    ErrorMessageComponent,
+    StripedHeaderComponent,
+    FormsModule,
+    RoundedTextFieldComponent,
+    RoundedButtonComponent,
+    RouterLink,
+    TranslatePipe
+  ]
 })
 export class SignUpComponent implements OnInit {
   username = '';

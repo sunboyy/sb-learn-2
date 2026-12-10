@@ -1,4 +1,6 @@
 <div class="title">
-  <i class="icon fas fa-{{icon}}" *ngIf="icon"></i>
+  @if (icon) {
+    <i class="icon fas fa-{{icon}}"></i>
+  }
   <ng-content></ng-content>
 </div>

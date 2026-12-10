@@ -5,22 +5,36 @@
   </button>
 </div>
 <div class="card-container">
-  <div class="card" *ngIf="currentCard">
-    <div class="word">
-      <ng-container *ngIf="!isSwapped">{{ currentCard.word }}</ng-container>
-      <ng-container *ngIf="isSwapped">{{ currentCard.meaning }}</ng-container>
-      <div class="shuffle-button" (click)="randomCard()">
-        <i class="fas fa-random"></i>
+  @if (currentCard) {
+    <div class="card">
+      <div class="word">
+        @if (!isSwapped) {
+          {{ currentCard.word }}
+        }
+        @if (isSwapped) {
+          {{ currentCard.meaning }}
+        }
+        <div class="shuffle-button" (click)="randomCard()">
+          <i class="fas fa-random"></i>
+        </div>
+      </div>
+      <div class="meaning" (click)="onShowMeaning()">
+        @if (showMeaning) {
+          <span>
+            @if (!isSwapped) {
+              {{ currentCard.meaning }}
+            }
+            @if (isSwapped) {
+              {{ currentCard.word }}
+            }
+          </span>
+        }
+        @if (!showMeaning) {
+          <span class="hidden">
+            {{ 'recallcard.learn.random.showanswer' | translate }}
+          </span>
+        }
       </div>
     </div>
-    <div class="meaning" (click)="onShowMeaning()">
-      <span *ngIf="showMeaning">
-        <ng-container *ngIf="!isSwapped">{{ currentCard.meaning }}</ng-container>
-        <ng-container *ngIf="isSwapped">{{ currentCard.word }}</ng-container>
-      </span>
-      <span class="hidden" *ngIf="!showMeaning">
-        {{ 'recallcard.learn.random.showanswer' | translate }}
-      </span>
-    </div>
-  </div>
+  }
 </div>

@@ -1,10 +1,21 @@
-import { Component, Input, Output, EventEmitter, HostListener, ElementRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  HostListener,
+  ElementRef,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { Observable, isObservable, of } from 'rxjs';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-rounded-select',
   templateUrl: './rounded-select.component.html',
-  styleUrls: ['./rounded-select.component.scss']
+  styleUrls: ['./rounded-select.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [AsyncPipe]
 })
 export class RoundedSelectComponent {
   @Input()

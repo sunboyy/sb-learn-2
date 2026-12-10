@@ -1,5 +1,7 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Card } from '../../recallcard.service';
+import { TransparentButtonComponent } from '../../../shared/transparent-button/transparent-button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 interface CardWithOpen extends Card {
   open: boolean;
@@ -8,7 +10,9 @@ interface CardWithOpen extends Card {
 @Component({
   selector: 'app-multicards',
   templateUrl: './multicards.component.html',
-  styleUrls: ['./multicards.component.scss']
+  styleUrls: ['./multicards.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [TransparentButtonComponent, TranslatePipe]
 })
 export class MulticardsComponent implements OnInit {
   cards: CardWithOpen[];

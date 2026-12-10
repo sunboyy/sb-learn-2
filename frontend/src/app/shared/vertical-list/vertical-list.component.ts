@@ -1,10 +1,14 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
+import { ListButtonItemComponent } from '../list-button-item/list-button-item.component';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-vertical-list',
   templateUrl: './vertical-list.component.html',
-  styleUrls: ['./vertical-list.component.scss']
+  styleUrls: ['./vertical-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListButtonItemComponent, AsyncPipe]
 })
 export class VerticalListComponent {
   @Input()

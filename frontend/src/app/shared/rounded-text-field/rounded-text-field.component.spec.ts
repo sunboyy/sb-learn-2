@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RoundedTextFieldComponent } from './rounded-text-field.component';
 
@@ -6,12 +6,11 @@ describe('RoundedTextFieldComponent', () => {
   let component: RoundedTextFieldComponent;
   let fixture: ComponentFixture<RoundedTextFieldComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ RoundedTextFieldComponent ]
-    })
-    .compileComponents();
-  }));
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [RoundedTextFieldComponent]
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(RoundedTextFieldComponent);

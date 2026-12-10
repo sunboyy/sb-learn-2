@@ -4,7 +4,8 @@ import {
   HostBinding,
   Input,
   OnInit,
-  ViewEncapsulation
+  ViewEncapsulation,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -12,7 +13,8 @@ import { Observable } from 'rxjs';
   selector: 'input[app-regular-text-field]',
   templateUrl: './regular-text-field.component.html',
   styleUrls: ['./regular-text-field.component.scss'],
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class RegularTextFieldComponent implements OnInit {
   @HostBinding('class')

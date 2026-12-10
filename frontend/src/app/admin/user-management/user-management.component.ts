@@ -1,12 +1,18 @@
-import { Component, OnInit } from '@angular/core';
-import { StatusService } from 'src/app/shared/status.service';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { StatusService } from '../../shared/status.service';
 import { User } from '../../user/user';
 import { AdminService } from '../admin.service';
+import { HeaderTextComponent } from '../../shared/header-text/header-text.component';
+import { FormsModule } from '@angular/forms';
+import { RoundedButtonComponent } from '../../shared/rounded-button/rounded-button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-user-management',
   templateUrl: './user-management.component.html',
-  styleUrls: ['./user-management.component.scss']
+  styleUrls: ['./user-management.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [HeaderTextComponent, FormsModule, RoundedButtonComponent, TranslatePipe]
 })
 export class UserManagementComponent implements OnInit {
   users: User[];
@@ -14,7 +20,10 @@ export class UserManagementComponent implements OnInit {
   isLoadingSelfRegistration = false;
   allowSelfRegistration: boolean;
 
-  constructor(private adminService: AdminService, private statusService: StatusService) {}
+  constructor(
+    private adminService: AdminService,
+    private statusService: StatusService
+  ) {}
 
   ngOnInit(): void {
     this.statusService.getStatus().subscribe((status) => {

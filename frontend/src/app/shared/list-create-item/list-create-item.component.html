@@ -1,5 +1,7 @@
 <div class="item">
   <app-create-button (click)="onCreate()"></app-create-button>
   <input type="text" class="create-field" [(ngModel)]="value" [readOnly]="isLoading" (keyup.enter)="onCreate()">
-  <app-small-loading *ngIf="isLoading"></app-small-loading>
+  @if (isLoading) {
+    <app-small-loading></app-small-loading>
+  }
 </div>

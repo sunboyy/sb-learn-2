@@ -9,14 +9,14 @@
       [(ngModel)]="username"
       [ngModelOptions]="{ standalone: true }"
       autofocus
-    />
+      />
     <input
       app-rounded-text-field
       type="password"
       [placeholder]="'auth.common.password' | translate"
       [(ngModel)]="password"
       [ngModelOptions]="{ standalone: true }"
-    />
+      />
     <div>
       <label>
         <input type="checkbox" [(ngModel)]="rememberMe" [ngModelOptions]="{ standalone: true }" />
@@ -27,8 +27,10 @@
       {{ 'auth.sign-in.title' | translate }} <i class="fas fa-user-lock"></i>
     </button>
   </form>
-  <div class="auth-switch" *ngIf="allowRegistration">
-    {{ 'auth.sign-in.noaccount' | translate }}
-    <a routerLink="/auth/sign-up">{{ 'auth.sign-up.title' | translate }}</a>
-  </div>
+  @if (allowRegistration) {
+    <div class="auth-switch">
+      {{ 'auth.sign-in.noaccount' | translate }}
+      <a routerLink="/auth/sign-up">{{ 'auth.sign-up.title' | translate }}</a>
+    </div>
+  }
 </div>

@@ -1,4 +1,4 @@
-@import '../../../styles/variables';
+@use '../../../styles/variables' as *;
 
 input.sbl-regular-text-field {
   font-size: 14px;

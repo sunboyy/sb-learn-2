@@ -6,16 +6,19 @@
     </div>
   </div>
 
-  <div class="select-opened" *ngIf="isActive">
-    <div class="select-opened-content">
-      <div
-        class="select-option"
-        *ngFor="let option of options"
-        [class.selected]="isOptionSelected(option)"
-        (click)="onSelect(option)"
-      >
-        {{ getLabel(option) | async }}
+  @if (isActive) {
+    <div class="select-opened">
+      <div class="select-opened-content">
+        @for (option of options; track option) {
+          <div
+            class="select-option"
+            [class.selected]="isOptionSelected(option)"
+            (click)="onSelect(option)"
+            >
+            {{ getLabel(option) | async }}
+          </div>
+        }
       </div>
     </div>
-  </div>
+  }
 </div>

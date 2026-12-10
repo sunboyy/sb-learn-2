@@ -1,10 +1,14 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Card } from '../../recallcard.service';
+import { TransparentButtonComponent } from '../../../shared/transparent-button/transparent-button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-randomcards',
   templateUrl: './randomcards.component.html',
-  styleUrls: ['./randomcards.component.scss']
+  styleUrls: ['./randomcards.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [TransparentButtonComponent, TranslatePipe]
 })
 export class RandomcardsComponent implements OnInit {
   @Input()

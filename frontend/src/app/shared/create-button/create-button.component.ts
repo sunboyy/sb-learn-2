@@ -1,15 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-create-button',
   templateUrl: './create-button.component.html',
-  styleUrls: ['./create-button.component.scss']
+  styleUrls: ['./create-button.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class CreateButtonComponent implements OnInit {
+  constructor() {}
 
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-
+  ngOnInit(): void {}
 }
