@@ -1,7 +1,7 @@
-<app-error-message [message]="message"></app-error-message>
+<app-error-message [message]="message()"></app-error-message>
 <div class="recallcard-lesson">
   <div class="grid-area-info">
-    @if (lesson) {
+    @if (lesson(); as lesson) {
       <div class="lesson">
         <app-header-text>{{ 'recallcard.common.lesson' | translate }}</app-header-text>
         <div class="info">
@@ -14,46 +14,46 @@
         </div>
         <div class="info">
           {{ 'recallcard.common.label.numcards' | translate }}:
-          {{ cards.length }}
+          {{ cards().length }}
         </div>
       </div>
     }
   </div>
   <div class="grid-area-content">
-    @if (currentPlayMode == 'multicards' && lesson) {
+    @if (currentPlayMode() == 'multicards' && lesson()) {
       <app-multicards
-        [inputCards]="cards"
+        [inputCards]="cards()"
       ></app-multicards>
     }
-    @if (currentPlayMode == 'random' && lesson) {
+    @if (currentPlayMode() == 'random' && lesson()) {
       <app-randomcards
-        [cards]="cards"
+        [cards]="cards()"
       ></app-randomcards>
     }
-    @if (currentPlayMode == 'quiz' && lesson) {
-      <app-quiz [cards]="cards"></app-quiz>
+    @if (currentPlayMode() == 'quiz' && lesson()) {
+      <app-quiz [cards]="cards()"></app-quiz>
     }
   </div>
   <div class="grid-area-control">
-    @if (lesson) {
+    @if (lesson()) {
       <div class="right">
         <img src="/assets/img/lessons.png" class="lessons-img" />
         <div class="control">
           <app-header-text>{{ 'recallcard.learn.playmode' | translate }}</app-header-text>
-          <label class="play-option" [class.selected]="playMode == 'multicards'">
+          <label class="play-option" [class.selected]="playMode() == 'multicards'">
             <input type="radio" value="multicards" [(ngModel)]="playMode" />
             {{ 'recallcard.learn.multicards.title' | translate }}
           </label>
-          <label class="play-option" [class.selected]="playMode == 'random'">
+          <label class="play-option" [class.selected]="playMode() == 'random'">
             <input type="radio" value="random" [(ngModel)]="playMode" />
             {{ 'recallcard.learn.random.title' | translate }}
           </label>
-          <label class="play-option" [class.selected]="playMode == 'quiz'">
+          <label class="play-option" [class.selected]="playMode() == 'quiz'">
             <input type="radio" value="quiz" [(ngModel)]="playMode" />
             {{ 'recallcard.learn.quiz.title' | translate }}
           </label>
         </div>
-        <button app-rounded-button [disabled]="!playMode" (click)="onChangePlayMode()">
+        <button app-rounded-button [disabled]="!playMode()" (click)="onChangePlayMode()">
           {{ 'recallcard.learn.change' | translate }}
         </button>
       </div>

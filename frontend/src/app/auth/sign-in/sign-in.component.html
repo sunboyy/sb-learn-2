@@ -1,5 +1,5 @@
 <div class="sign-in">
-  <app-error-message [message]="message"></app-error-message>
+  <app-error-message [message]="message()"></app-error-message>
   <app-striped-header>{{ 'auth.sign-in.title' | translate }}</app-striped-header>
   <form>
     <input
@@ -23,11 +23,11 @@
         {{ 'auth.sign-in.rememberme' | translate }}
       </label>
     </div>
-    <button app-rounded-button (click)="onSignIn()" [disabled]="isLoading">
+    <button app-rounded-button (click)="onSignIn()" [disabled]="isLoading()">
       {{ 'auth.sign-in.title' | translate }} <i class="fas fa-user-lock"></i>
     </button>
   </form>
-  @if (allowRegistration) {
+  @if (allowRegistration()) {
     <div class="auth-switch">
       {{ 'auth.sign-in.noaccount' | translate }}
       <a routerLink="/auth/sign-up">{{ 'auth.sign-up.title' | translate }}</a>

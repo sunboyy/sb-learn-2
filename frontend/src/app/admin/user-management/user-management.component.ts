@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { StatusService } from '../../shared/status.service';
 import { User } from '../../user/user';
 import { AdminService } from '../admin.service';
@@ -15,10 +15,10 @@ import { TranslatePipe } from '@ngx-translate/core';
   imports: [HeaderTextComponent, FormsModule, RoundedButtonComponent, TranslatePipe]
 })
 export class UserManagementComponent implements OnInit {
-  users: User[] = [];
+  users = signal<User[]>([]);
 
-  isLoadingSelfRegistration = false;
-  allowSelfRegistration = false;
+  isLoadingSelfRegistration = signal(false);
+  allowSelfRegistration = signal(false);
 
   constructor(
     private adminService: AdminService,
@@ -27,20 +27,20 @@ export class UserManagementComponent implements OnInit {
 
   ngOnInit(): void {
     this.statusService.getStatus().subscribe((status) => {
-      this.allowSelfRegistration = status.allowSelfRegistration;
+      this.allowSelfRegistration.set(status.allowSelfRegistration);
     });
     this.adminService.getAllUsers().subscribe((res) => {
-      this.users = res.data ?? [];
+      this.users.set(res.data ?? []);
     });
   }
 
   onSaveSelfRegistration(): void {
-    this.isLoadingSelfRegistration = true;
+    this.isLoadingSelfRegistration.set(true);
     this.adminService
-      .setAllowSelfRegistration(this.allowSelfRegistration ? 1 : 0)
+      .setAllowSelfRegistration(this.allowSelfRegistration() ? 1 : 0)
       .subscribe((result) => {
-        this.isLoadingSelfRegistration = false;
-        this.allowSelfRegistration = Boolean(result.data?.value);
+        this.isLoadingSelfRegistration.set(false);
+        this.allowSelfRegistration.set(Boolean(result.data?.value));
       });
   }
 }

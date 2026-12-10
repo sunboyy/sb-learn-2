@@ -8,8 +8,8 @@
     <div class="field">
       <div class="label"></div>
       <div class="input">
-        <app-error-message [message]="message"></app-error-message>
-        <button app-rounded-button (click)="onSave()" [disabled]="isSaving">
+        <app-error-message [message]="message()"></app-error-message>
+        <button app-rounded-button (click)="onSave()" [disabled]="isSaving()">
           {{ 'common.button.save' | translate }}
         </button>
       </div>

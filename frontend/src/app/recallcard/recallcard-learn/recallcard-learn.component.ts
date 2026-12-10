@@ -1,4 +1,12 @@
-import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+  computed,
+  signal
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { Card, Course, Lesson, RecallcardService, User } from '../recallcard.service';
 import { animate, style, transition, trigger } from '@angular/animations';
@@ -68,42 +76,48 @@ export class RecallcardLearnComponent implements OnInit {
   @ViewChild('wordInput')
   wordInput!: ElementRef;
 
-  courses: Course[] = [];
-  lessons: Lesson[] = [];
-  members: User[] = [];
-  cards: Card[] = [];
-  message = '';
+  courses = signal<Course[]>([]);
+  lessons = signal<Lesson[]>([]);
+  members = signal<User[]>([]);
+  cards = signal<Card[]>([]);
+  message = signal('');
 
-  selectedCourse?: Course;
-  selectedLesson?: Lesson;
-  selectedMember?: User;
+  selectedCourse = signal<Course | undefined>(undefined);
+  selectedLesson = signal<Lesson | undefined>(undefined);
+  selectedMember = signal<User | undefined>(undefined);
 
-  isMeaningVisible = true;
+  isOwner = computed(() => this.selectedCourse()?.isOwner ?? false);
 
-  playMode = '';
+  isMeaningVisible = signal(true);
 
-  createCardForm = {
-    word: '',
-    meaning: '',
-    wordError: false,
-    meaningError: false
-  };
+  playMode = signal('');
 
-  isLoadingCourses = false;
-  isLoadingLessons = false;
-  isLoadingMembers = false;
-  isLoadingCards = false;
-  isCreatingCourse = false;
-  isCreatingLesson = false;
-  isCreatingCard = false;
-  isAddingMember = false;
-  isRemovingMember = false;
-  isRenamingCourseIds = new Set<number>();
-  isRenamingLessonIds = new Set<number>();
-  isMovingCards = false;
-  isDeletingCards = false;
-  selectedCardIds = new Set<number>();
-  lessonIdToMoveTo = '';
+  newCardWord = signal('');
+  newCardMeaning = signal('');
+  newCardWordError = signal(false);
+  newCardMeaningError = signal(false);
+
+  isLoadingCourses = signal(false);
+  isLoadingLessons = signal(false);
+  isLoadingMembers = signal(false);
+  isLoadingCards = signal(false);
+  isCreatingCourse = signal(false);
+  isCreatingLesson = signal(false);
+  isCreatingCard = signal(false);
+  isAddingMember = signal(false);
+  isRemovingMember = signal(false);
+  isRenamingCourseIds = signal(new Set<number>());
+  isRenamingLessonIds = signal(new Set<number>());
+  isMovingCards = signal(false);
+  isDeletingCards = signal(false);
+  selectedCardIds = signal(new Set<number>());
+  lessonIdToMoveTo = signal('');
+
+  lessonOptions = computed<RoundedSelectOption[]>(() =>
+    this.lessons()
+      .filter((lesson) => lesson.id !== this.selectedLesson()?.id)
+      .map((lesson) => ({ value: lesson.id.toString(), label: lesson.name }))
+  );
 
   constructor(
     private recallcardService: RecallcardService,
@@ -111,278 +125,281 @@ export class RecallcardLearnComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.isLoadingCourses = true;
+    this.isLoadingCourses.set(true);
     this.recallcardService.getAllCourses().subscribe((res) => {
-      this.courses = res;
-      this.isLoadingCourses = false;
+      this.courses.set(res);
+      this.isLoadingCourses.set(false);
     });
   }
 
   onClickCourse(course: Course): void {
-    if (this.selectedCourse !== course) {
-      this.selectedCourse = course;
-      this.selectedLesson = undefined;
-      this.selectedMember = undefined;
+    if (this.selectedCourse()?.id !== course.id) {
+      this.selectedCourse.set(course);
+      this.selectedLesson.set(undefined);
+      this.selectedMember.set(undefined);
       this.getLessons();
       this.getCourseMembers();
     }
   }
 
   getLessons(): void {
-    if (!this.selectedCourse) {
+    const course = this.selectedCourse();
+    if (!course) {
       return;
     }
-    this.lessons = [];
-    this.isLoadingLessons = true;
-    this.recallcardService.getLessons(this.selectedCourse.id).subscribe((res) => {
+    this.lessons.set([]);
+    this.isLoadingLessons.set(true);
+    this.recallcardService.getLessons(course.id).subscribe((res) => {
       if (res.success) {
-        this.lessons = res.data!;
+        this.lessons.set(res.data!);
       } else {
-        this.message = res.cause!;
+        this.message.set(res.cause!);
       }
-      this.isLoadingLessons = false;
+      this.isLoadingLessons.set(false);
     });
   }
 
   getCourseMembers(): void {
-    if (!this.selectedCourse?.isOwner) {
+    const course = this.selectedCourse();
+    if (!course?.isOwner) {
       return;
     }
-    this.members = [];
-    this.isLoadingMembers = true;
-    this.recallcardService.getCourseMembers(this.selectedCourse.id).subscribe((res) => {
+    this.members.set([]);
+    this.isLoadingMembers.set(true);
+    this.recallcardService.getCourseMembers(course.id).subscribe((res) => {
       if (res.success) {
-        this.members = res.data!;
+        this.members.set(res.data!);
       } else {
-        this.message = res.cause!;
+        this.message.set(res.cause!);
       }
-      this.isLoadingMembers = false;
+      this.isLoadingMembers.set(false);
     });
   }
 
   getCards(): void {
-    if (!this.selectedLesson) {
+    const lesson = this.selectedLesson();
+    if (!lesson) {
       return;
     }
-    this.selectedCardIds.clear();
-    this.lessonIdToMoveTo = '';
-    this.isLoadingCards = true;
-    this.recallcardService.getCards(this.selectedLesson.id).subscribe((res) => {
+    this.selectedCardIds.set(new Set());
+    this.lessonIdToMoveTo.set('');
+    this.isLoadingCards.set(true);
+    this.recallcardService.getCards(lesson.id).subscribe((res) => {
       if (res.success) {
-        this.cards = res.data!;
+        this.cards.set(res.data!);
       } else {
-        this.message = res.cause!;
+        this.message.set(res.cause!);
       }
-      this.isLoadingCards = false;
+      this.isLoadingCards.set(false);
     });
   }
 
   onClickLesson(lesson: Lesson): void {
-    if (!this.selectedLesson || this.selectedLesson.id !== lesson.id) {
-      this.selectedLesson = lesson;
+    if (this.selectedLesson()?.id !== lesson.id) {
+      this.selectedLesson.set(lesson);
       this.getCards();
     }
   }
 
   onClickMember(member: User): void {
-    if (this.selectedMember && this.selectedMember.id === member.id) {
-      this.selectedMember = undefined;
+    if (this.selectedMember()?.id === member.id) {
+      this.selectedMember.set(undefined);
     } else {
-      this.selectedMember = member;
+      this.selectedMember.set(member);
     }
   }
 
   onAddMember(username: string): void {
-    if (!this.selectedCourse) {
+    const course = this.selectedCourse();
+    if (!course) {
       return;
     }
-    this.isAddingMember = true;
-    this.recallcardService.addCourseMember(this.selectedCourse.id, username).subscribe((res) => {
+    this.isAddingMember.set(true);
+    this.recallcardService.addCourseMember(course.id, username).subscribe((res) => {
       if (res.success) {
-        this.members.push(res.data!);
+        this.members.update((members) => [...members, res.data!]);
       } else {
-        this.message = res.cause!;
+        this.message.set(res.cause!);
       }
-      this.isAddingMember = false;
+      this.isAddingMember.set(false);
     });
   }
 
   onClickRemoveMember(): void {
-    const course = this.selectedCourse;
-    const selectedMember = this.selectedMember;
-    if (this.isRemovingMember || !course || !selectedMember) {
+    const course = this.selectedCourse();
+    const selectedMember = this.selectedMember();
+    if (this.isRemovingMember() || !course || !selectedMember) {
       return;
     }
     if (confirm('Are you sure you want to remove member ' + selectedMember.username + '?')) {
-      this.isRemovingMember = true;
+      this.isRemovingMember.set(true);
       this.recallcardService
         .removeCourseMember(course.id, selectedMember.username)
         .subscribe((res) => {
           if (res.success) {
-            this.members = this.members.filter((member) => member.id !== selectedMember.id);
-            this.selectedMember = undefined;
+            this.members.update((members) =>
+              members.filter((member) => member.id !== selectedMember.id)
+            );
+            this.selectedMember.set(undefined);
           } else {
-            this.message = res.cause!;
+            this.message.set(res.cause!);
           }
-          this.isRemovingMember = false;
+          this.isRemovingMember.set(false);
         });
     }
   }
 
   onToggleVisiblity(): void {
-    this.isMeaningVisible = !this.isMeaningVisible;
+    this.isMeaningVisible.update((visible) => !visible);
   }
 
   onClickPlay(): void {
-    if (!this.selectedLesson) {
+    const lesson = this.selectedLesson();
+    if (!lesson) {
       return;
     }
-    this.router.navigate(['recallcard', 'lesson', this.selectedLesson.id, this.playMode]);
+    this.router.navigate(['recallcard', 'lesson', lesson.id, this.playMode()]);
   }
 
   onCreateCourse(name: string): void {
-    this.isCreatingCourse = true;
+    this.isCreatingCourse.set(true);
     this.recallcardService.createCourse(name).subscribe((res) => {
-      this.courses.push(res);
+      this.courses.update((courses) => [...courses, res]);
       this.onClickCourse(res);
-      this.isCreatingCourse = false;
+      this.isCreatingCourse.set(false);
     });
   }
 
   onRenameCourse(course: Course, name: string): void {
-    this.isRenamingCourseIds.add(course.id);
+    this.isRenamingCourseIds.update((ids) => new Set(ids).add(course.id));
     this.recallcardService.editCourse(course.id, name).subscribe((res) => {
-      this.courses[this.courses.indexOf(course)] = res;
-      this.isRenamingCourseIds.delete(course.id);
+      this.courses.update((courses) => courses.map((c) => (c.id === course.id ? res : c)));
+      this.isRenamingCourseIds.update((ids) => withoutId(ids, course.id));
     });
   }
 
   onRenameLesson(lesson: Lesson, name: string): void {
-    this.isRenamingLessonIds.add(lesson.id);
+    this.isRenamingLessonIds.update((ids) => new Set(ids).add(lesson.id));
     this.recallcardService.editLesson(lesson.id, name).subscribe((res) => {
       if (res.success) {
-        this.lessons[this.lessons.indexOf(lesson)] = res.data!;
-        this.selectedLesson = res.data;
+        const renamed = res.data!;
+        this.lessons.update((lessons) => lessons.map((l) => (l.id === lesson.id ? renamed : l)));
+        this.selectedLesson.set(renamed);
       } else {
-        this.message = res.cause!;
+        this.message.set(res.cause!);
       }
-      this.isRenamingLessonIds.delete(lesson.id);
+      this.isRenamingLessonIds.update((ids) => withoutId(ids, lesson.id));
     });
   }
 
   onCreateLesson(course: Course, name: string): void {
-    this.isCreatingLesson = true;
+    this.isCreatingLesson.set(true);
     this.recallcardService.createLesson(course.id, name).subscribe((res) => {
       if (res.success) {
-        this.lessons.push(res.data!);
+        this.lessons.update((lessons) => [...lessons, res.data!]);
         this.onClickLesson(res.data!);
       } else {
-        this.message = res.cause!;
+        this.message.set(res.cause!);
       }
-      this.isCreatingLesson = false;
+      this.isCreatingLesson.set(false);
     });
   }
 
   onSelectAllCards(): void {
-    if (this.selectedCardIds.size === this.cards.length) {
-      this.selectedCardIds.clear();
+    if (this.selectedCardIds().size === this.cards().length) {
+      this.selectedCardIds.set(new Set());
     } else {
-      this.cards.forEach((card) => this.selectedCardIds.add(card.id));
+      this.selectedCardIds.set(new Set(this.cards().map((card) => card.id)));
     }
   }
 
   onSelectCard(card: Card): void {
-    if (this.selectedCardIds.has(card.id)) {
-      this.selectedCardIds.delete(card.id);
+    if (this.selectedCardIds().has(card.id)) {
+      this.selectedCardIds.update((ids) => withoutId(ids, card.id));
     } else {
-      this.selectedCardIds.add(card.id);
+      this.selectedCardIds.update((ids) => new Set(ids).add(card.id));
     }
   }
 
   onMoveCards(): void {
-    if (this.lessonIdToMoveTo === '' || !this.selectedLesson) {
+    const lesson = this.selectedLesson();
+    if (this.lessonIdToMoveTo() === '' || !lesson) {
       return;
     }
-    this.isMovingCards = true;
+    this.isMovingCards.set(true);
     this.recallcardService
-      .moveCards(this.selectedLesson.id, parseInt(this.lessonIdToMoveTo, 10), [
-        ...this.selectedCardIds
-      ])
+      .moveCards(lesson.id, parseInt(this.lessonIdToMoveTo(), 10), [...this.selectedCardIds()])
       .subscribe((res) => {
         if (res.success) {
           this.getCards();
         } else {
-          this.message = res.cause!;
+          this.message.set(res.cause!);
         }
-        this.isMovingCards = false;
+        this.isMovingCards.set(false);
       });
   }
 
   onDeleteCards(): void {
+    const lesson = this.selectedLesson();
     if (
-      !this.selectedLesson ||
-      !confirm('Are you sure you want to delete ' + this.selectedCardIds.size + ' selected cards?')
+      !lesson ||
+      !confirm('Are you sure you want to delete ' + this.selectedCardIds().size + ' selected cards?')
     ) {
       return;
     }
-    this.isDeletingCards = true;
-    this.recallcardService
-      .deleteCards(this.selectedLesson.id, [...this.selectedCardIds])
-      .subscribe((res) => {
-        if (res.success) {
-          this.getCards();
-        } else {
-          this.message = res.cause!;
-        }
-        this.isDeletingCards = false;
-      });
+    this.isDeletingCards.set(true);
+    this.recallcardService.deleteCards(lesson.id, [...this.selectedCardIds()]).subscribe((res) => {
+      if (res.success) {
+        this.getCards();
+      } else {
+        this.message.set(res.cause!);
+      }
+      this.isDeletingCards.set(false);
+    });
   }
 
   onCreateCard(): void {
-    if (!this.createCardForm.word.trim()) {
-      this.createCardForm.wordError = true;
+    const word = this.newCardWord().trim();
+    const meaning = this.newCardMeaning().trim();
+    if (!word) {
+      this.newCardWordError.set(true);
     }
-    if (!this.createCardForm.meaning.trim()) {
-      this.createCardForm.meaningError = true;
+    if (!meaning) {
+      this.newCardMeaningError.set(true);
     }
-    if (this.createCardForm.wordError || this.createCardForm.meaningError || !this.selectedLesson) {
+    const lesson = this.selectedLesson();
+    if (this.newCardWordError() || this.newCardMeaningError() || !lesson) {
       return;
     }
-    this.isCreatingCard = true;
-    this.recallcardService
-      .createCard(
-        this.selectedLesson.id,
-        this.createCardForm.word.trim(),
-        this.createCardForm.meaning.trim()
-      )
-      .subscribe((res) => {
-        if (res.success) {
-          this.cards.push(res.data!);
-          this.createCardForm.word = '';
-          this.createCardForm.meaning = '';
-          this.wordInput.nativeElement.focus();
-        } else {
-          this.message = res.cause!;
-        }
-        this.isCreatingCard = false;
-      });
+    this.isCreatingCard.set(true);
+    this.recallcardService.createCard(lesson.id, word, meaning).subscribe((res) => {
+      if (res.success) {
+        this.cards.update((cards) => [...cards, res.data!]);
+        this.newCardWord.set('');
+        this.newCardMeaning.set('');
+        this.wordInput.nativeElement.focus();
+      } else {
+        this.message.set(res.cause!);
+      }
+      this.isCreatingCard.set(false);
+    });
   }
 
   onTypeCreateCard(): void {
-    if (this.createCardForm.word.trim()) {
-      this.createCardForm.wordError = false;
+    if (this.newCardWord().trim()) {
+      this.newCardWordError.set(false);
     }
-    if (this.createCardForm.meaning.trim()) {
-      this.createCardForm.meaningError = false;
+    if (this.newCardMeaning().trim()) {
+      this.newCardMeaningError.set(false);
     }
   }
 
   onEditCardWord(card: Card, word: string): void {
     this.recallcardService.editCard(card.id, word, '').subscribe((res) => {
       if (res.success) {
-        card.word = res.data!.word;
+        this.replaceCard(card.id, { word: res.data!.word });
       } else {
-        this.message = res.cause!;
+        this.message.set(res.cause!);
       }
     });
   }
@@ -390,16 +407,22 @@ export class RecallcardLearnComponent implements OnInit {
   onEditCardMeaning(card: Card, meaning: string): void {
     this.recallcardService.editCard(card.id, '', meaning).subscribe((res) => {
       if (res.success) {
-        card.meaning = res.data!.meaning;
+        this.replaceCard(card.id, { meaning: res.data!.meaning });
       } else {
-        this.message = res.cause!;
+        this.message.set(res.cause!);
       }
     });
   }
 
-  get lessonOptions(): RoundedSelectOption[] {
-    return this.lessons
-      .filter((lesson) => lesson.id !== this.selectedLesson?.id)
-      .map((lesson) => ({ value: lesson.id.toString(), label: lesson.name }));
+  private replaceCard(cardId: number, changes: Partial<Card>): void {
+    this.cards.update((cards) =>
+      cards.map((card) => (card.id === cardId ? { ...card, ...changes } : card))
+    );
   }
+}
+
+function withoutId(ids: Set<number>, id: number): Set<number> {
+  const next = new Set(ids);
+  next.delete(id);
+  return next;
 }

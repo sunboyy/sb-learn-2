@@ -1,5 +1,5 @@
 <div class="sign-up">
-  <app-error-message [message]="message"></app-error-message>
+  <app-error-message [message]="message()"></app-error-message>
   <app-striped-header>{{ 'auth.sign-up.title' | translate }}</app-striped-header>
   <form>
     <input
@@ -23,7 +23,7 @@
       [(ngModel)]="confirmPassword"
       [ngModelOptions]="{ standalone: true }"
     />
-    <button app-rounded-button [dark]="true" (click)="onSignUp()" [disabled]="isLoading">
+    <button app-rounded-button [dark]="true" (click)="onSignUp()" [disabled]="isLoading()">
       {{ 'auth.sign-up.title' | translate }}
       <i class="fas fa-user-plus"></i>
     </button>

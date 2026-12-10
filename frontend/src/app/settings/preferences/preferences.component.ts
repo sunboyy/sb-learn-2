@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { SettingsService } from '../settings.service';
 import { UserService } from '../../user/user.service';
 import {
@@ -29,11 +29,10 @@ export class PreferencesComponent implements OnInit {
     { label: 'ภาษาไทย', value: 'th' }
   ];
 
-  language = '';
+  language = signal('');
 
-  message = '';
-  isLoading = false;
-  isSaving = false;
+  message = signal('');
+  isSaving = signal(false);
 
   constructor(
     private userService: UserService,
@@ -42,18 +41,18 @@ export class PreferencesComponent implements OnInit {
 
   ngOnInit(): void {
     this.userService.getCurrentUser().subscribe((user) => {
-      this.language = user.language;
+      this.language.set(user.language);
     });
   }
 
   onSave(): void {
-    this.isSaving = true;
-    this.settingsService.updatePreferences(this.language).subscribe((res) => {
-      this.isSaving = false;
+    this.isSaving.set(true);
+    this.settingsService.updatePreferences(this.language()).subscribe((res) => {
+      this.isSaving.set(false);
       if (res.success) {
         this.userService.updateCurrentUser();
       } else {
-        this.message = res.cause!;
+        this.message.set(res.cause!);
       }
     });
   }

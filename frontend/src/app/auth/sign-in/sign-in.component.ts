@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { StatusService } from '../../shared/status.service';
 import { AuthService } from '../auth.service';
@@ -28,11 +28,11 @@ export class SignInComponent implements OnInit {
   username = '';
   password = '';
   rememberMe = false;
-  isLoading = false;
+  isLoading = signal(false);
 
-  message = '';
+  message = signal('');
 
-  allowRegistration = false;
+  allowRegistration = signal(false);
 
   constructor(
     private authService: AuthService,
@@ -42,16 +42,16 @@ export class SignInComponent implements OnInit {
 
   ngOnInit(): void {
     this.statusService.getStatus().subscribe((status) => {
-      this.allowRegistration = status.allowSelfRegistration;
+      this.allowRegistration.set(status.allowSelfRegistration);
     });
   }
 
   onSignIn(): void {
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.authService.signIn(this.username, this.password, this.rememberMe).subscribe((message) => {
-      this.isLoading = false;
+      this.isLoading.set(false);
       if (message) {
-        this.message = message;
+        this.message.set(message);
       } else {
         this.router.navigate(['']);
       }

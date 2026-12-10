@@ -1,26 +1,24 @@
 <div class="user-management">
   <app-header-text icon="users">{{ 'admin.user.title' | translate }}</app-header-text>
   <h2>{{ 'admin.user.self-registration.title' | translate }}</h2>
-  @if (allowSelfRegistration !== undefined) {
-    <div class="section-content">
-      <div class="content-no-button">
-        <label>
-          <input type="checkbox" [(ngModel)]="allowSelfRegistration" />
-          {{ 'admin.user.self-registration.allow' | translate }}
-        </label>
-      </div>
-      <button
-        app-rounded-button
-        [disabled]="isLoadingSelfRegistration"
-        (click)="onSaveSelfRegistration()"
-        >
-        {{ 'common.button.save' | translate }}
-      </button>
+  <div class="section-content">
+    <div class="content-no-button">
+      <label>
+        <input type="checkbox" [(ngModel)]="allowSelfRegistration" />
+        {{ 'admin.user.self-registration.allow' | translate }}
+      </label>
     </div>
-  }
+    <button
+      app-rounded-button
+      [disabled]="isLoadingSelfRegistration()"
+      (click)="onSaveSelfRegistration()"
+      >
+      {{ 'common.button.save' | translate }}
+    </button>
+  </div>
   <h2>{{ 'admin.user.management.title' | translate }}</h2>
   <div class="section-content">
-    @for (user of users; track user) {
+    @for (user of users(); track user.id) {
       <div>{{ user.username }}</div>
     }
   </div>

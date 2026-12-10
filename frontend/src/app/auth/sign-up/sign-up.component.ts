@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { StatusService } from '../../shared/status.service';
 import { AuthService } from '../auth.service';
@@ -29,8 +29,8 @@ export class SignUpComponent implements OnInit {
   password = '';
   confirmPassword = '';
 
-  isLoading = false;
-  message = '';
+  isLoading = signal(false);
+  message = signal('');
 
   constructor(
     private authService: AuthService,
@@ -48,25 +48,25 @@ export class SignUpComponent implements OnInit {
 
   onSignUp(): void {
     if (this.username === '') {
-      this.message = 'Username must not be empty';
+      this.message.set('Username must not be empty');
       return;
     }
     if (this.password.length < 6) {
-      this.message = 'Password must be at least 6 characters long.';
+      this.message.set('Password must be at least 6 characters long.');
       return;
     }
     if (this.password !== this.confirmPassword) {
-      this.message = 'Confirm password does not match.';
+      this.message.set('Confirm password does not match.');
       return;
     }
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.authService.register(this.username, this.password).subscribe((res) => {
-      this.isLoading = false;
+      this.isLoading.set(false);
       if (res.success) {
         this.statusService.updateStatus();
         this.router.navigate(['auth', 'sign-in']);
       } else {
-        this.message = res.cause!;
+        this.message.set(res.cause!);
       }
     });
   }

@@ -1,25 +1,25 @@
-<app-error-message [message]="message"></app-error-message>
+<app-error-message [message]="message()"></app-error-message>
 <div class="recallcard-learn">
   <div class="grid-area-courses">
     <app-header-text>{{ 'recallcard.common.courses' | translate }}</app-header-text>
-    @if (isLoadingCourses) {
+    @if (isLoadingCourses()) {
       <app-medium-loading></app-medium-loading>
     }
-    @if (!isLoadingCourses) {
+    @if (!isLoadingCourses()) {
       <div>
-        @for (course of courses; track course) {
+        @for (course of courses(); track course.id) {
           @if (course.isOwner) {
             <app-list-editable-button-item
               [text]="course.name"
-              [selected]="selectedCourse?.id === course.id"
-              [isLoading]="isRenamingCourseIds.has(course.id)"
+              [selected]="selectedCourse()?.id === course.id"
+              [isLoading]="isRenamingCourseIds().has(course.id)"
               (click)="onClickCourse(course)"
               (edit)="onRenameCourse(course, $event)"
             ></app-list-editable-button-item>
           }
           @if (!course.isOwner) {
             <app-list-button-item
-              [selected]="selectedCourse?.id === course.id"
+              [selected]="selectedCourse()?.id === course.id"
               (click)="onClickCourse(course)"
               >{{ course.name }}</app-list-button-item
               >
@@ -27,65 +27,65 @@
           }
           <app-list-create-item
             (create)="onCreateCourse($event)"
-            [isLoading]="isCreatingCourse"
+            [isLoading]="isCreatingCourse()"
           ></app-list-create-item>
         </div>
       }
     </div>
     <div class="grid-area-lessons">
-      @if (selectedCourse) {
+      @if (selectedCourse(); as course) {
         <div class="lessons">
           <app-header-text>{{ 'recallcard.common.lessons' | translate }}</app-header-text>
-          @if (isLoadingLessons) {
+          @if (isLoadingLessons()) {
             <app-medium-loading></app-medium-loading>
           }
           <div>
-            @for (lesson of lessons; track lesson) {
-              @if (selectedCourse?.isOwner) {
+            @for (lesson of lessons(); track lesson.id) {
+              @if (isOwner()) {
                 <app-list-editable-button-item
                   [text]="lesson.name"
-                  [selected]="selectedLesson?.id === lesson.id"
-                  [isLoading]="isRenamingLessonIds.has(lesson.id)"
+                  [selected]="selectedLesson()?.id === lesson.id"
+                  [isLoading]="isRenamingLessonIds().has(lesson.id)"
                   (click)="onClickLesson(lesson)"
                   (edit)="onRenameLesson(lesson, $event)"
                 ></app-list-editable-button-item>
               }
-              @if (!selectedCourse?.isOwner) {
+              @if (!isOwner()) {
                 <app-list-button-item
-                  [selected]="selectedLesson?.id === lesson.id"
+                  [selected]="selectedLesson()?.id === lesson.id"
                   (click)="onClickLesson(lesson)"
                   >{{ lesson.name }}</app-list-button-item
                   >
                 }
               }
-              @if (selectedCourse?.isOwner) {
+              @if (isOwner()) {
                 <app-list-create-item
-                  (create)="onCreateLesson(selectedCourse, $event)"
-                  [isLoading]="isCreatingLesson"
+                  (create)="onCreateLesson(course, $event)"
+                  [isLoading]="isCreatingLesson()"
                   >
                 </app-list-create-item>
               }
             </div>
-            @if (selectedCourse?.isOwner) {
+            @if (isOwner()) {
               <div>
                 <app-header-text>{{ 'recallcard.learn.members' | translate }}</app-header-text>
-                @if (isLoadingMembers) {
+                @if (isLoadingMembers()) {
                   <app-medium-loading></app-medium-loading>
                 }
-                @for (member of members; track member) {
+                @for (member of members(); track member.id) {
                   <app-list-button-item
-                    [selected]="selectedMember?.id === member.id"
+                    [selected]="selectedMember()?.id === member.id"
                     (click)="onClickMember(member)"
                     >{{ member.username }}</app-list-button-item
                     >
                   }
-                  @if (selectedMember) {
+                  @if (selectedMember()) {
                     <div>
                       <div class="action-button" (click)="onClickRemoveMember()">
-                        @if (!isRemovingMember) {
+                        @if (!isRemovingMember()) {
                           <i class="fas fa-trash"></i>
                         }
-                        @if (isRemovingMember) {
+                        @if (isRemovingMember()) {
                           <app-small-loading
                             class="action-button-loading"
                           ></app-small-loading>
@@ -95,7 +95,7 @@
                   }
                   <app-list-create-item
                     (create)="onAddMember($event)"
-                    [isLoading]="isAddingMember"
+                    [isLoading]="isAddingMember()"
                   ></app-list-create-item>
                 </div>
               }
@@ -103,40 +103,40 @@
           }
         </div>
         <div class="grid-area-cards">
-          @if (isLoadingCards) {
+          @if (isLoadingCards()) {
             <app-medium-loading></app-medium-loading>
           }
-          @if (selectedLesson && !isLoadingCards) {
+          @if (!isLoadingCards() && selectedLesson(); as lesson) {
             <div class="cards">
               <div class="header">
-                <span class="header-title">{{ selectedLesson.name }}</span>
-                ({{ cards.length }} {{ 'recallcard.common.cardsuffix' | translate }})
+                <span class="header-title">{{ lesson.name }}</span>
+                ({{ cards().length }} {{ 'recallcard.common.cardsuffix' | translate }})
               </div>
               <div class="content">
-                @if (selectedCardIds.size > 0) {
+                @if (selectedCardIds().size > 0) {
                   <div @operations class="operations">
-                    <div>{{ 'recallcard.learn.operation' | translate }} ({{ selectedCardIds.size }})</div>
+                    <div>{{ 'recallcard.learn.operation' | translate }} ({{ selectedCardIds().size }})</div>
                     <div class="action-group">
                       <div class="action-data"></div>
                       <app-rounded-select
-                        [options]="lessonOptions"
+                        [options]="lessonOptions()"
                         [(value)]="lessonIdToMoveTo"
                       ></app-rounded-select>
                       <div class="action-button" (click)="onMoveCards()">
-                        @if (!isMovingCards) {
+                        @if (!isMovingCards()) {
                           <i class="fas fa-file-export"></i>
                         }
-                        @if (isMovingCards) {
+                        @if (isMovingCards()) {
                           <app-small-loading
                             class="action-button-loading"
                           ></app-small-loading>
                         }
                       </div>
                       <div class="action-button" (click)="onDeleteCards()">
-                        @if (!isDeletingCards) {
+                        @if (!isDeletingCards()) {
                           <i class="fas fa-trash"></i>
                         }
-                        @if (isDeletingCards) {
+                        @if (isDeletingCards()) {
                           <app-small-loading
                             class="action-button-loading"
                           ></app-small-loading>
@@ -146,9 +146,9 @@
                   </div>
                 }
                 <div class="wordlist-row header">
-                  @if (selectedCourse?.isOwner) {
+                  @if (isOwner()) {
                     <app-checkbox
-                      [selected]="selectedCardIds.size === cards.length"
+                      [selected]="selectedCardIds().size === cards().length"
                       (click)="onSelectAllCards()"
                     ></app-checkbox>
                   }
@@ -157,36 +157,36 @@
                     {{ 'recallcard.common.meaning' | translate }}
                     <i
                       class="fas btn-visibility"
-                      [class.fa-eye]="isMeaningVisible"
-                      [class.fa-eye-slash]="!isMeaningVisible"
+                      [class.fa-eye]="isMeaningVisible()"
+                      [class.fa-eye-slash]="!isMeaningVisible()"
                       (click)="onToggleVisiblity()"
                     ></i>
                   </div>
                 </div>
-                @for (card of cards; track card) {
+                @for (card of cards(); track card.id) {
                   <div class="wordlist-row" @cards>
                     <div>
-                      @if (selectedCourse?.isOwner) {
+                      @if (isOwner()) {
                         <app-checkbox
-                          [selected]="selectedCardIds.has(card.id)"
+                          [selected]="selectedCardIds().has(card.id)"
                           (click)="onSelectCard(card)"
                         ></app-checkbox>
                       }
                     </div>
-                    @if (!selectedCourse?.isOwner) {
+                    @if (!isOwner()) {
                       <div>{{ card.word }}</div>
                     }
-                    @if (selectedCourse?.isOwner) {
+                    @if (isOwner()) {
                       <app-editable-text
                         [text]="card.word"
                         (edit)="onEditCardWord(card, $event)"
                         >{{ card.word }}</app-editable-text
                         >
                       }
-                      @if (isMeaningVisible && !selectedCourse?.isOwner) {
+                      @if (isMeaningVisible() && !isOwner()) {
                         <div>{{ card.meaning }}</div>
                       }
-                      @if (isMeaningVisible && selectedCourse?.isOwner) {
+                      @if (isMeaningVisible() && isOwner()) {
                         <app-editable-text
                           [text]="card.meaning"
                           (edit)="onEditCardMeaning(card, $event)"
@@ -195,7 +195,7 @@
                         }
                       </div>
                     }
-                    @if (selectedCourse?.isOwner) {
+                    @if (isOwner()) {
                       <div class="wordlist-row" @cards>
                         <app-create-button (click)="onCreateCard()"></app-create-button>
                         <input
@@ -203,21 +203,21 @@
                           type="text"
                           class="create-card-field"
                           [placeholder]="'recallcard.common.word' | translate"
-                          [(ngModel)]="createCardForm.word"
+                          [(ngModel)]="newCardWord"
                           (keyup)="onTypeCreateCard()"
                           (keyup.enter)="onCreateCard()"
-                          [class.textfield-error]="createCardForm.wordError"
+                          [class.textfield-error]="newCardWordError()"
                           />
                         <input
                           type="text"
                           class="create-card-field"
                           [placeholder]="'recallcard.common.meaning' | translate"
-                          [(ngModel)]="createCardForm.meaning"
+                          [(ngModel)]="newCardMeaning"
                           (keyup)="onTypeCreateCard()"
                           (keyup.enter)="onCreateCard()"
-                          [class.textfield-error]="createCardForm.meaningError"
+                          [class.textfield-error]="newCardMeaningError()"
                           />
-                        @if (isCreatingCard) {
+                        @if (isCreatingCard()) {
                           <app-small-loading class="create-card-loading"></app-small-loading>
                         }
                       </div>
@@ -227,25 +227,25 @@
               }
             </div>
             <div class="grid-area-play">
-              @if (selectedLesson && cards) {
+              @if (selectedLesson()) {
                 <div class="right">
                   <img src="/assets/img/lessons.png" class="lessons-img" />
                   <div class="play">
                     <app-header-text>{{ 'recallcard.learn.playmode' | translate }}</app-header-text>
-                    <label class="play-option" [class.selected]="playMode == 'multicards'">
+                    <label class="play-option" [class.selected]="playMode() == 'multicards'">
                       <input type="radio" value="multicards" [(ngModel)]="playMode" />
                       {{ 'recallcard.learn.multicards.title' | translate }}
                     </label>
-                    <label class="play-option" [class.selected]="playMode == 'random'">
+                    <label class="play-option" [class.selected]="playMode() == 'random'">
                       <input type="radio" value="random" [(ngModel)]="playMode" />
                       {{ 'recallcard.learn.random.title' | translate }}
                     </label>
-                    <label class="play-option" [class.selected]="playMode == 'quiz'">
+                    <label class="play-option" [class.selected]="playMode() == 'quiz'">
                       <input type="radio" value="quiz" [(ngModel)]="playMode" />
                       {{ 'recallcard.learn.quiz.title' | translate }}
                     </label>
                   </div>
-                  <button app-rounded-button [disabled]="!playMode" (click)="onClickPlay()">
+                  <button app-rounded-button [disabled]="!playMode()" (click)="onClickPlay()">
                     {{ 'recallcard.learn.play' | translate }}
                   </button>
                 </div>

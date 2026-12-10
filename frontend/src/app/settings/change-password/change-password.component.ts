@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { SettingsService } from '../settings.service';
 import { HeaderTextComponent } from '../../shared/header-text/header-text.component';
 import { RegularTextFieldComponent } from '../../shared/regular-text-field/regular-text-field.component';
@@ -22,32 +22,34 @@ import { TranslatePipe } from '@ngx-translate/core';
   ]
 })
 export class ChangePasswordComponent {
-  message = '';
+  message = signal('');
 
-  currentPassword = '';
-  newPassword = '';
-  confirmPassword = '';
+  currentPassword = signal('');
+  newPassword = signal('');
+  confirmPassword = signal('');
 
   constructor(private settingsService: SettingsService) {}
 
   onUpdatePassword(): void {
-    if (this.newPassword.length < 6) {
-      this.message = 'The new password must be at least 6 characters long';
+    if (this.newPassword().length < 6) {
+      this.message.set('The new password must be at least 6 characters long');
       return;
     }
-    if (this.newPassword !== this.confirmPassword) {
-      this.message = 'Confirm password does not match';
+    if (this.newPassword() !== this.confirmPassword()) {
+      this.message.set('Confirm password does not match');
       return;
     }
-    this.message = '';
-    this.settingsService.changePassword(this.currentPassword, this.newPassword).subscribe((res) => {
-      if (res.success) {
-        this.currentPassword = '';
-        this.newPassword = '';
-        this.confirmPassword = '';
-      } else {
-        this.message = res.cause!;
-      }
-    });
+    this.message.set('');
+    this.settingsService
+      .changePassword(this.currentPassword(), this.newPassword())
+      .subscribe((res) => {
+        if (res.success) {
+          this.currentPassword.set('');
+          this.newPassword.set('');
+          this.confirmPassword.set('');
+        } else {
+          this.message.set(res.cause!);
+        }
+      });
   }
 }
